@@ -1,0 +1,2 @@
+Fichiers de l'appli Maison. Aucune donnée familiale ici : elles restent dans la feuille Google privée.
+Seul config.js est à compléter. Lecture des codes-barres : html5-qrcode (licence Apache 2.0). Produits : Open Food Facts.
