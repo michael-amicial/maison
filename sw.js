@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans réseau (version en ligne d'abord, copie en secours) et affiche les rappels.
-const C='maison-13',CP='maison-prive',F=['./','index.html','config.js','html5-qrcode.min.js','fredoka.woff2','nunito-sans.woff2','manifest.webmanifest','icone-192.png','icone-notif.png'];
+const C='maison-14',CP='maison-prive',F=['./','index.html','config.js','html5-qrcode.min.js','fredoka.woff2','nunito-sans.woff2','manifest.webmanifest','icone-192.png','icone-notif.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=CP&&x.startsWith('maison-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||new URL(r.url).origin!=location.origin)return;
@@ -18,10 +18,10 @@ return self.registration.showNotification(x.t,{body:b,tag:x.id,renotify:encore,i
 const paris=(d,o)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',...o}).format(d),jour=d=>paris(d,{year:'numeric',month:'2-digit',day:'2-digit'}),heure=d=>paris(d,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const repond=async(x,plus)=>{const m=CLE.exec(x.id),a=await(await(await caches.open(CP)).match('acces')).json(),n=new Date;
 const envoie=async ops=>{const R=await(await fetch(a.api,{method:'POST',body:JSON.stringify({a:'sync',jeton:a.jeton,rev:0,ops}),signal:AbortSignal.timeout(25000)})).json();if(R.err)throw Error(R.err);return R};
-const pris={k:'pr:'+m.slice(1).join(':'),v:JSON.stringify({q:heure(n),...(plus&&{r:1})})};if(!plus)return envoie([pris]);
+const pris={k:'pr:'+m.slice(1).join(':'),v:JSON.stringify({q:heure(n),...(plus&&{r:1})})};if(!plus){const v=JSON.parse(((await envoie([pris])).recs.find(z=>z[0]=='m:'+m[1])||[0,'{}'])[1]);return v.n?envoie([{k:'v:t:'+v.n,v:null}]):0}  // rappel d'un pense-bête : la note est cochée aussi
 // Le nouveau rappel est créé avant de clore l'ancien : une coupure entre les deux ne fait rien perdre.
 const v=JSON.parse(((await envoie([])).recs.find(z=>z[0]=='m:'+m[1])||[0,'{"t":"Rappel","k":"a","x":0}'])[1]),t=new Date(+n+18e5),d=jour(t);
-await envoie([{k:'m:r'+(+n).toString(36),v:JSON.stringify({t:v.t,h:[heure(t)],k:v.k,j:[],du:d,au:d,x:v.x,s:1,z:+n})},pris])};
+await envoie([{k:'m:r'+(+n).toString(36),v:JSON.stringify({t:v.t,h:[heure(t)],k:v.k,j:[],du:d,au:d,x:v.x,s:1,z:+n,...(v.n&&{n:v.n})})},pris])};
 self.addEventListener('notificationclick',e=>{const D=e.notification.data||{},x=D.x;e.notification.close();
 if(e.action&&x)return e.waitUntil(repond(x,e.action=='plus').catch(()=>montre(x,true,'Pas enregistré : pas de connexion. Réessayez.')));
 const u=new URL('./#'+(D.u||'accueil'),self.registration.scope).href;
