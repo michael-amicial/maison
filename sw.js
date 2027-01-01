@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans réseau (version en ligne d'abord, copie en secours) et affiche les rappels.
-const C='maison-17',CP='maison-prive',F=['./','index.html','config.js','html5-qrcode.min.js','fredoka.woff2','nunito-sans.woff2','manifest.webmanifest','icone-192.png','icone-notif.png'];
+const C='maison-18',CP='maison-prive',F=['./','index.html','config.js','html5-qrcode.min.js','fredoka.woff2','nunito-sans.woff2','manifest.webmanifest','icone-192.png','icone-notif.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=CP&&x.startsWith('maison-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||new URL(r.url).origin!=location.origin)return;
